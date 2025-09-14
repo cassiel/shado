@@ -755,7 +755,7 @@ test_PressCorrelation = {
 
         block.logging = { }
 
-        frame = frames.Frame:new()
+        local frame = frames.Frame:new()
         frame:add(block, 1, 1)
 
         function block:press(x, y, how)
@@ -765,7 +765,7 @@ test_PressCorrelation = {
             end
         end
 
-        mgr = manager.PressManager:new(frame)
+        local mgr = manager.PressManager:new(frame)
 
         mgr:press(1, 1, 1)      -- Will move block to (2, 2) (before confirming)
         mgr:press(1, 1, 0)      -- Should still fire the block at local (1, 1)
@@ -780,6 +780,63 @@ test_PressCorrelation = {
     end
 }
 
+local function layerPressTest(result, lowerPress, lowerRelease)
+    local lower = blocks.Block:new(1, 1)
+    local upper = blocks.Block:new(1, 1)
+    local lowerPressed = ""
+    local upperPressed = ""
+
+    function upper:press(x, y, how)
+        if how == 1 then
+            upperPressed = "U+"
+            return result
+        else
+            upperPressed = "U-"
+        end
+    end
+
+    function lower:press(x, y, how)
+        if how == 1 then
+            lowerPressed = "L+"
+        else
+            lowerPressed = "L-"
+        end
+    end
+
+    local f = frames.Frame:new():add(lower, 1, 1):add(upper, 1, 1)
+    local mgr = manager.PressManager:new(f)
+
+    mgr:press(1, 1, 1)
+    lu.assertEquals(upperPressed, "U+")
+    lu.assertEquals(lowerPressed, lowerPress)
+
+    mgr:press(1, 1, 0)
+    lu.assertEquals(upperPressed, "U-")
+    lu.assertEquals(lowerPressed, lowerRelease)
+end
+
+test_NewPressSystem = {
+    testNewPressResultTypesExist = function ()
+        lu.assertNotEquals(manager.Press.NEXT, manager.Press.DONE)
+    end,
+
+    testPressWithDONE = function ()
+        layerPressTest(manager.Press.DONE, "", "")
+    end,
+
+    testPressWithNEXT = function ()
+        layerPressTest(manager.Press.NEXT, "L+", "L-")
+    end,
+
+    testPressWithNil = function ()
+        layerPressTest(nil, "", "")
+    end,
+
+    testPressWithFalse =  function ()
+        layerPressTest(false, "L+", "L-")
+    end
+}
+
 runner = lu.LuaUnit.new()
-runner:runSuite("--pattern", ".*" .. "%." .. ".*", "--verbose", "--failure")
+runner:runSuite("--pattern", ".*" .. "%." .. ".*", "--verbose")
 -- runner:runSuite("--pattern", "test_TwoDMap" .. "%." .. ".*", "--verbose", "--failure")

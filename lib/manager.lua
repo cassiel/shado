@@ -21,6 +21,15 @@ PressManager.__index = PressManager
 local RouteResult = { }
 RouteResult.__index = RouteResult
 
+--[[
+    Enumeration for result of button press calls.
+]]
+
+local Press = {
+    DONE = 1,
+    NEXT = 2
+}
+
 --[[--
   The `PressManager` maintains a two-dimensional map from device `(x, y)` to
   `RouteResult`, which encapsulates a press: it holds the `(x, y)` position
@@ -106,5 +115,6 @@ end
 
 return {
    PressManager = PressManager,
-   RouteResult = RouteResult
+   RouteResult = RouteResult,
+   Press = Press
 }
