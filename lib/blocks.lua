@@ -86,31 +86,31 @@ local function block_str(self, pattern)
 end
 
 --[[--
-  Create a new block. Can be called as
+    Create a new block. Can be called as
 
     Block:new("xxxx xxxx xxxx")
 
-  where the argument string specifies the number of rows (according to the
-  number of space-separated tokens) and the content of each row (according
-  to the character: `0`, `1`, `.`, `/`).
+    where the argument string specifies the number of rows (according to the
+    number of space-separated tokens) and the content of each row (according
+    to the character: `0`, `1`, `.`, `/`).
 
-  The form
+    The form
 
     Block:new(w, h)
 
-  takes two integers and creates a block of width `w` and height `h`,
-  all lamp values `OFF` (opaque black).
+    takes two integers and creates a block of width `w` and height `h`,
+    all lamp values `OFF` (opaque black).
 
-  The form
+    The form
 
     Block:new()
 
-  creates a block of size `(0, 0)` and is used in some circumstances
-  for inheritance.
+    creates a block of size `(0, 0)` and is used in some circumstances
+    for inheritance.
 
-  @param a1 format string, or width (or omitted for zero-size block)
-  @param a2 if present: height
-  @return a new block
+    @param a1 format string, or width (or omitted for zero-size block)
+    @param a2 if present: height
+    @return a new block
 ]]
 
 function Block:new(a1, a2)
@@ -124,12 +124,12 @@ function Block:new(a1, a2)
 end
 
 --[[--
-  Test whether a coordinate position is within the size
-  range of a block. Top-left is `(1, 1)`.
+    Test whether a coordinate position is within the size
+    range of a block. Top-left is `(1, 1)`.
 
-  @param x the X coordinate position
-  @param y the Y coordinate position
-  @return `true` or `false` depending on position
+    @param x the X coordinate position
+    @param y the Y coordinate position
+    @return `true` or `false` depending on position
 ]]
 
 function Block:inRange(x, y)
@@ -137,13 +137,13 @@ function Block:inRange(x, y)
 end
 
 --[[--
-  Set the lamp value for a single position in the block. Throws an
-  error if the position is out of range.
+    Set the lamp value for a single position in the block. Throws an
+    error if the position is out of range.
 
-  @param x the X coordinate position
-  @param y the Y coordinate position
-  @param lampState the lamp value (type `types.LampState`)
-  @see types.LampState
+    @param x the X coordinate position
+    @param y the Y coordinate position
+    @param lampState the lamp value (type `types.LampState`)
+    @see types.LampState
 ]]
 
 function Block:setLamp(x, y, lampState)
@@ -155,11 +155,11 @@ function Block:setLamp(x, y, lampState)
 end
 
 --[[--
-  Fill a block with a single lamp value.
+    Fill a block with a single lamp value.
 
-  @param lampState the lamp value (type `types.LampState`)
-  @return the block
-  @see types.LampState
+    @param lampState the lamp value (type `types.LampState`)
+    @return the block
+    @see types.LampState
 ]]
 
 function Block:fill(lampState)
@@ -173,13 +173,13 @@ function Block:fill(lampState)
 end
 
 --[[--
-  Get the lamp value of a location in the block, or return `THRU`
-  if out of coordinate range. Top-left is `(1, 1)`.
+    Get the lamp value of a location in the block, or return `THRU`
+    if out of coordinate range. Top-left is `(1, 1)`.
 
-  @param x the X coordinate
-  @param y the Y coordinate
-  @return the lamp value
-  @see types.LampState
+    @param x the X coordinate
+    @param y the Y coordinate
+    @return the lamp value
+    @see types.LampState
 ]]
 
 function Block:getLamp(x, y)
@@ -195,32 +195,27 @@ function Block:getLamp(x, y)
 end
 
 --[[--
-  The default button press handler. Returns `false`; override to
-  do something useful (and return non-`false` to mark the press
-  as being processed).
+    The default button press handler. Returns `NEXT`; override to
+    do something useful (and return `DONE`` to mark the press
+    as being processed).
 
-  @param x the X coordinate
-  @param y the Y coordinate
-  @param how `1` for press, `0` for release
+    @param x the X coordinate
+    @param y the Y coordinate
+    @param how `1` for press, `0` for release
 ]]
 
 function Block:press(x, y, how)
-    --[[
-        Default press handler returns false, meaning press ignored.
-        Contract that x and y are within block coordinates.
-        Subclasses override this.
-    ]]
-    return false
+    return types.Press.NEXT
 end
 
 --[[--
-  Internal function for routing press-on events. Returns a
-  `RouteResult` object if the location is within range and the
-  block handles the press, otherwise `nil`.
+    Internal function for routing press-on events. Returns a
+    `RouteResult` object if the location is within range and the
+    block handles the press, otherwise `nil`.
 ]]
 
 function Block:routePress00(x, y)
-    if self:inRange(x, y) and self:press(x, y, 1) ~= false then
+    if self:inRange(x, y) and types.Press.DONE_ish(self:press(x, y, 1)) then
         return manager.RouteResult:new(self, x, y)
     else
         return nil

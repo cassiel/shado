@@ -196,18 +196,18 @@ end
 
 --[[--
     The default handler for button press events. It returns
-    `false`, which will cause press events to be passed into
+    `NEXT`, which will cause press events to be passed into
     the frame's component objects. Override to handle buttons
     in the frame itself, rather than its components.
 
     @param x the X location of the press
     @param y the Y location of the press
     @param how the kind of button event: `1` for press, `0` for release.
-    @return `false`
+    @return @types.Press.NEXT
 ]]
 
 function Frame:press(x, y, how)
-    return false
+    return types.Press.NEXT
 end
 
 --[[--
@@ -224,7 +224,7 @@ end
 function Frame:routePress00(x, y)
     -- TODO: if we care: what if stack content changes as a result of press() calls?
     -- (We should dup.)
-    if self:press(x, y, 1) ~= false then
+    if types.Press.DONE_ish(self:press(x, y, 1)) then
         return manager.RouteResult:new(self, x, y)
     else
         -- End of stack is top.

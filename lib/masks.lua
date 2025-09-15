@@ -9,18 +9,18 @@ local Mask = { }
 Mask.__index = Mask
 
 --[[--
-  Create a new mask around an existing object. The object doesn't
-  shift its position, but is covered with a mask which starts at
-  `(x, y)` (origin is `(1, 1)`) and has size `(width, height)`.
-  Nothing appears outside the mask - the area is transparent - and
-  button presses outside the mask are ignored.
+    Create a new mask around an existing object. The object doesn't
+    shift its position, but is covered with a mask which starts at
+    `(x, y)` (origin is `(1, 1)`) and has size `(width, height)`.
+    Nothing appears outside the mask - the area is transparent - and
+    button presses outside the mask are ignored.
 
-  @param content the object to mask
-  @param x the leftmost coordinate of the mask
-  @param y the topmost coordinate of the mask
-  @param width the width of the mask
-  @param height the height of the mask
-  @return a new mask
+    @param content the object to mask
+    @param x the leftmost coordinate of the mask
+    @param y the topmost coordinate of the mask
+    @param width the width of the mask
+    @param height the height of the mask
+    @return a new mask
 ]]
 
 function Mask:new(content, x, y, width, height)
@@ -36,10 +36,10 @@ function Mask:new(content, x, y, width, height)
 end
 
 --[[--
-  Update the leftmost coordinate of the mask,
-  shifting it horizontally.
+    Update the leftmost coordinate of the mask,
+    shifting it horizontally.
 
-  @param x the X coordinate
+    @param x the X coordinate
 ]]
 
 function Mask:setX(x)
@@ -47,10 +47,10 @@ function Mask:setX(x)
 end
 
 --[[--
-  Update the topmost coordinate of the mask,
-  shifting it vertically.
+    Update the topmost coordinate of the mask,
+    shifting it vertically.
 
-  @param y the Y coordinate
+    @param y the Y coordinate
 ]]
 
 function Mask:setY(y)
@@ -58,9 +58,9 @@ function Mask:setY(y)
 end
 
 --[[--
-  Get the leftmost coordinate of the mask.
+    Get the leftmost coordinate of the mask.
 
-  @return the X coordinate
+    @return the X coordinate
 ]]
 
 function Mask:getX()
@@ -68,9 +68,9 @@ function Mask:getX()
 end
 
 --[[--
-  Get the topmost coordinate of the mask.
+    Get the topmost coordinate of the mask.
 
-  @return the Y coordinate
+    @return the Y coordinate
 ]]
 
 function Mask:getY()
@@ -78,12 +78,12 @@ function Mask:getY()
 end
 
 --[[--
-  Determine whether a coordinate point `(x, y)` is within
-  the mask area.
+    Determine whether a coordinate point `(x, y)` is within
+    the mask area.
 
-  @param x the X coordinate
-  @param y the Y coordinate
-  @return `true` or `false` depending on inclusion
+    @param x the X coordinate
+    @param y the Y coordinate
+    @return `true` or `false` depending on inclusion
 ]]
 
 function Mask:inRange(x, y)
@@ -92,15 +92,15 @@ function Mask:inRange(x, y)
 end
 
 --[[--
-  Get the effective lamp value at position `(x, y)`.
-  If the position is within the mask, then return the value
-  calculated from the contained object, otherwise
-  return `LampState.THRU`.
+    Get the effective lamp value at position `(x, y)`.
+    If the position is within the mask, then return the value
+    calculated from the contained object, otherwise
+    return `LampState.THRU`.
 
-  @param x the X coordinate
-  @param y the Y coordinate
-  @return the lamp value
-  @see types.LampState
+    @param x the X coordinate
+    @param y the Y coordinate
+    @return the lamp value
+    @see types.LampState
 ]]
 
 function Mask:getLamp(x, y)
@@ -112,34 +112,34 @@ function Mask:getLamp(x, y)
 end
 
 --[[--
-  The default handler for button press events. It returns
-  `false`, which will cause press events to be passed into
-  the mask's contained object. Override to handle buttons
-  in the mask itself, rather than its contained object.
+    The default handler for button press events. It returns
+    `NEXT`, which will cause press events to be passed into
+    the mask's contained object. Override to handle buttons
+    in the mask itself, rather than its contained object.
 
-  @param x the X location of the press
-  @param y the Y location of the press
-  @param how the kind of button event: `1` for press, `0` for release.
-  @return `false`
+    @param x the X location of the press
+    @param y the Y location of the press
+    @param how the kind of button event: `1` for press, `0` for release.
+    @return `false`
 ]]
 
 function Mask:press(x, y, how)
-    return false
+    return types.Press.NEXT
 end
 
 --[[--
-  Internal function for routing press-on events. Returns a `RouteResult`
-  object so that the corresponding press-off can be handled properly.
+    Internal function for routing press-on events. Returns a `RouteResult`
+    object so that the corresponding press-off can be handled properly.
 
-  Return `nil` if the coordinate position is outside the mask.
-  Otherwise, if the mask itself does not handle the press, then the constituent
-  object is tried.
+    Return `nil` if the coordinate position is outside the mask.
+    Otherwise, if the mask itself does not handle the press, then the constituent
+    object is tried.
 
-  There is some subtlety here; if the mask itself handles the press,
-  the coordinate system treats the top-left corner of the mask
-  as `(1, 1)`, regardless of where the mask is positioned over its
-  enclosed object. If the object handles the press, the coordinates are
-  as if the mask were not present.
+    There is some subtlety here; if the mask itself handles the press,
+    the coordinate system treats the top-left corner of the mask
+    as `(1, 1)`, regardless of where the mask is positioned over its
+    enclosed object. If the object handles the press, the coordinates are
+    as if the mask were not present.
 ]]
 
 function Mask:routePress00(x, y)
@@ -147,7 +147,7 @@ function Mask:routePress00(x, y)
         -- Are we handling the press in the mask directly?
         local portX = x - self.x + 1
         local portY = y - self.y + 1
-        local done = (self:press(portX, portY, 1) ~= false)
+        local done = types.Press.DONE_ish(self:press(portX, portY, 1))
 
         if done then
             return manager.RouteResult:new(self, x, y)

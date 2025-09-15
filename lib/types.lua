@@ -74,6 +74,29 @@ function LampState:againstBlack()
     return self:cover(LampState.OFF).level
 end
 
+--[[
+    Enumeration for result of button press calls.
+]]
+
+local Press = {
+    DONE = 1,
+    NEXT = 2
+}
+
+--[[--
+    For backwards compatibility we treat an explicit `false`
+    the same as `NEXT` as press results.
+]]
+
+function Press.NEXT_ish(v)
+    return v == false or v == Press.NEXT
+end
+
+function Press.DONE_ish(v)
+    return v == nil or v == Press.DONE
+end
+
 return {
-    LampState = LampState
+    LampState = LampState,
+    Press = Press
 }

@@ -817,15 +817,15 @@ end
 
 test_NewPressSystem = {
     testNewPressResultTypesExist = function ()
-        lu.assertNotEquals(manager.Press.NEXT, manager.Press.DONE)
+        lu.assertNotEquals(types.Press.NEXT, types.Press.DONE)
     end,
 
     testPressWithDONE = function ()
-        layerPressTest(manager.Press.DONE, "", "")
+        layerPressTest(types.Press.DONE, "", "")
     end,
 
     testPressWithNEXT = function ()
-        layerPressTest(manager.Press.NEXT, "L+", "L-")
+        layerPressTest(types.Press.NEXT, "L+", "L-")
     end,
 
     testPressWithNil = function ()
@@ -834,6 +834,37 @@ test_NewPressSystem = {
 
     testPressWithFalse =  function ()
         layerPressTest(false, "L+", "L-")
+    end,
+
+    testPressesUnwindInReverse = function ()
+        local lower = blocks.Block:new(1, 1)
+        local upper = blocks.Block:new(1, 1)
+        local log = { }
+
+        function upper:press(x, y, how)
+            if how == 1 then
+                table.insert(log, "U+")
+                return types.Press.NEXT
+            else
+                table.insert(log, "U-")
+            end
+        end
+
+        function lower:press(x, y, how)
+            if how == 1 then
+                table.insert(log, "L+")
+            else
+                table.insert(log, "L-")
+            end
+        end
+
+        local f = frames.Frame:new():add(lower, 1, 1):add(upper, 1, 1)
+        local mgr = manager.PressManager:new(f)
+
+        mgr:press(1, 1, 1)
+        mgr:press(1, 1, 0)
+
+        lu.assertEquals(log, {"U+", "L+", "L-", "U-"})
     end
 }
 
