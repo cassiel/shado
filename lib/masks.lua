@@ -128,12 +128,9 @@ function Mask:press(x, y, how)
 end
 
 --[[--
-    Internal function for routing press-on events. Returns a `RouteResult`
-    object so that the corresponding press-off can be handled properly.
-
-    Return `nil` if the coordinate position is outside the mask.
-    Otherwise, if the mask itself does not handle the press, then the constituent
-    object is tried.
+    Internal function for routing press-on events. Adds `RouteResult`
+    objects for the mask and, if the mask doesn't handle the press,
+    the inner component.
 
     There is some subtlety here; if the mask itself handles the press,
     the coordinate system treats the top-left corner of the mask
@@ -142,20 +139,23 @@ end
     as if the mask were not present.
 ]]
 
-function Mask:routePress00(x, y)
+function Mask:routePress(x, y, targets)
+    -- Mask always sees the release.
+    table.insert(targets, manager.RouteResult:new(self, x, y))
+
     if self:inRange(x, y) then
         -- Are we handling the press in the mask directly?
         local portX = x - self.x + 1
         local portY = y - self.y + 1
-        local done = types.Press.DONE_ish(self:press(portX, portY, 1))
+        local press = self:press(portX, portY, 1)
 
-        if done then
-            return manager.RouteResult:new(self, x, y)
+        if types.Press.doneish(press) then
+            return press        -- Don't query content at all.
         else
-            return self.content:routePress00(x, y)
+            return self.content:routePress(x, y, targets)
         end
-    else
-        return nil
+    else                        -- Out of range, punt completely, drop through.
+        return types.Press.NEXT
     end
 end
 

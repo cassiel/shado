@@ -209,16 +209,21 @@ function Block:press(x, y, how)
 end
 
 --[[--
-    Internal function for routing press-on events. Returns a
-    `RouteResult` object if the location is within range and the
-    block handles the press, otherwise `nil`.
+    Internal function for routing press-on events. Adds
+    this component to the list of targets to be released.
+    Return the `DONE`/`NEXT` status.
 ]]
 
-function Block:routePress00(x, y)
-    if self:inRange(x, y) and types.Press.DONE_ish(self:press(x, y, 1)) then
-        return manager.RouteResult:new(self, x, y)
-    else
-        return nil
+function Block:routePress(x, y, targets)
+    -- Block always sees the release.
+    table.insert(targets, manager.RouteResult:new(self, x, y))
+
+    if self:inRange(x, y) then
+        local result = self:press(x, y, 1)
+        table.insert(targets, manager.RouteResult:new(self, x, y))
+        return result
+    else                        -- Out of range, punt completely, drop through.
+        return types.Press.NEXT
     end
 end
 

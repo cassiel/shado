@@ -85,14 +85,15 @@ local Press = {
 
 --[[--
     For backwards compatibility we treat an explicit `false`
-    the same as `NEXT` as press results.
+    the same as `NEXT` as press results. Implicit `nil`
+    (no result returned) is `DONE`.
 ]]
 
-function Press.NEXT_ish(v)
+function Press.nextish(v)
     return v == false or v == Press.NEXT
 end
 
-function Press.DONE_ish(v)
+function Press.doneish(v)
     return v == nil or v == Press.DONE
 end
 

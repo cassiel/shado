@@ -10,6 +10,11 @@
     and coordinates for every successful press-on, indexed against actual
     grid coordinates, so that we can always deliver the corresponding
     release.
+
+    NEW: because we now want components which pass through presses to
+    also get releases, it's possible for a single press to establish
+    multiple targets which need to get release calls. The
+    `routePress00` machinery now adds to a mutable table argument.
 ]]
 
 local utils = require "shado.lib.utils"
@@ -47,8 +52,8 @@ end
 
 --[[--
     Route a button press. If the object (or object heirarchy) handles
-    the press, remember the object and location so that a release can be correctly
-    routed to match.
+    the press, remember the object(s) and location(s) so that a release
+    can be correctly routed to match.
 
     @param x the X coordinate
     @param y the Y coordinate
@@ -58,18 +63,13 @@ end
 function PressManager:press(x, y, how)
     self:release(x, y)           -- TODO can we unit test this?
 
+    print ">>> press"
     if how ~= 0 then
-        local press00 = self.target:routePress00(x, y)
-
-        if press00 then
-            local curr = self.pressMap:get00(x, y)
-            if curr then
-                table.insert(curr, press00)
-            else
-                self.pressMap:put(x, y, {press00})
-            end
-        end
+        local targets = { }
+        self.target:routePress(x, y, targets)
+        self.pressMap.put(x, y, targets)
     end
+    print "<<< press"
 end
 
 --[[--
@@ -81,15 +81,13 @@ end
 ]]
 
 function PressManager:release(x, y)
-    local routeResult00 = self.pressMap:get00(x, y)
+    local targets00 = self.pressMap:get00(x, y)
 
-    if routeResult00 then
-        for _, press in ipairs(routeResult00) do
-            press:release()
-        end
-
-        self.pressMap:remove(x, y)
+    for _, t in ipairs(targets00) do
+        t:release()
     end
+
+    self.pressMap:remove(x, y)
 end
 
 --[[--
